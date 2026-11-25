@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
 import { SoundEffects } from './SoundEffects';
+
+// Яндекс.Метрика: объявляем тип, чтобы TypeScript не ругался
+declare function ym(id: number, action: 'init' | 'reachGoal' | 'hit' | 'params', target?: string | Record<string, unknown>, params?: Record<string, unknown>): void;
 import {
   GAME_CONFIG,
   GAME_WIDTH,
@@ -218,6 +221,17 @@ export class GameScene extends Phaser.Scene {
 
     this.setupPointerControls();
     this.showStartMissionNotice();
+
+    // Метрика #01, #06, #09 — начало попытки
+    const attempts = parseInt(localStorage.getItem('cyber_courier_attempts') || '0', 10) + 1;
+    localStorage.setItem('cyber_courier_attempts', String(attempts));
+    const inputType = 'ontouchstart' in window ? 'touch' : 'keyboard';
+    if (typeof ym !== 'undefined') {
+      ym(114661711, 'reachGoal', 'game_start', {
+        attempt_number: attempts,
+        input_type: inputType,
+      });
+    }
   }
 
   // =========================================================================
@@ -1522,7 +1536,7 @@ export class GameScene extends Phaser.Scene {
       this.tweens.pauseAll();
       this.pauseBtnText.setText('▶');
       const tempIcon = this.temperature < 35 ? '❄️' : '🔥';
-      const phaseBadge = this.getPhaseBadge();      this.pauseStatsText.setText(
+      const phaseBadge = this.getPhaseBadge(); this.pauseStatsText.setText(
         `⏱️ Игровое время: ${this.formatGameTime(this.gameTime)} (${phaseBadge})\n` +
         `Дистанция: ${this.maxDistance} м  |  Рекорд: ${this.highScore} м\n` +
         `${tempIcon} Температура заказа: ${Math.round(this.temperature)}°C\n` +
@@ -2080,6 +2094,15 @@ export class GameScene extends Phaser.Scene {
         this.showFloatNotice('💵 +$10 ЧАЕВЫЕ');
       }
 
+      // Метрика #07 — какой бонус подобрали
+      if (typeof ym !== 'undefined') {
+        ym(114661711, 'reachGoal', 'item_collected', {
+          item_type: lane.itemType ?? 'coin',
+          phase: this.currentPhase,
+          distance: this.maxDistance,
+        });
+      }
+
       const item = lane.itemContainer;
       lane.itemContainer = undefined;
       lane.itemCol = undefined;
@@ -2604,6 +2627,25 @@ export class GameScene extends Phaser.Scene {
     this.isDead = true;
     this.soundFx.playGameOver();
 
+    // Метрика #02–#05, #08, #10 — конец попытки
+    let deathCause: 'vehicle' | 'energy_fall' | 'pizza_freeze' = 'vehicle';
+    if (reason.includes('энергоканала') || reason.includes('течением') || reason.includes('пруд')) {
+      deathCause = 'energy_fall';
+    } else if (reason.includes('ПИЦЦА ОСТЫЛА') || reason.includes('0°C')) {
+      deathCause = 'pizza_freeze';
+    }
+    if (typeof ym !== 'undefined') {
+      ym(114661711, 'reachGoal', 'game_over', {
+        death_cause: deathCause,
+        distance: this.maxDistance,
+        phase: this.currentPhase,
+        deliveries: this.completedDeliveries,
+        pizza_temp_at_death: Math.round(this.temperature * 10) / 10,
+        session_duration: Math.round(this.gameTime),
+        tips_earned: this.tipsEarned,
+      });
+    }
+
     const isNewBest = this.maxDistance > this.highScore;
     if (isNewBest) {
       this.highScore = this.maxDistance;
@@ -2622,7 +2664,7 @@ export class GameScene extends Phaser.Scene {
     if (reasonText) reasonText.setText(reason);
     if (statsText) {
       const best = isNewBest ? `🏆 НОВЫЙ РЕКОРД ДИСТАНЦИИ: ${this.maxDistance} м! 🌟` : `Дистанция: ${this.maxDistance} м  |  Рекорд: ${this.highScore} м`;
-      const phaseBadge = this.getPhaseBadge();      statsText.setText(`${best}\n⏱️ Время смены: ${this.formatGameTime(this.gameTime)} (${phaseBadge})\n🎯 Доставлено заказов: ${this.completedDeliveries}\n💵 Всего чаевых: $${this.tipsEarned}`);
+      const phaseBadge = this.getPhaseBadge(); statsText.setText(`${best}\n⏱️ Время смены: ${this.formatGameTime(this.gameTime)} (${phaseBadge})\n🎯 Доставлено заказов: ${this.completedDeliveries}\n💵 Всего чаевых: $${this.tipsEarned}`);
     }
 
     this.gameOverContainer.setVisible(true);
