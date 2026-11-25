@@ -1,8 +1,6 @@
 import Phaser from 'phaser';
 import { SoundEffects } from './SoundEffects';
-
-// Яндекс.Метрика: объявляем тип, чтобы TypeScript не ругался
-declare function ym(id: number, action: 'init' | 'reachGoal' | 'hit' | 'params', target?: string | Record<string, unknown>, params?: Record<string, unknown>): void;
+import { track } from '../analytics';
 import {
   GAME_CONFIG,
   GAME_WIDTH,
@@ -226,12 +224,7 @@ export class GameScene extends Phaser.Scene {
     const attempts = parseInt(localStorage.getItem('cyber_courier_attempts') || '0', 10) + 1;
     localStorage.setItem('cyber_courier_attempts', String(attempts));
     const inputType = 'ontouchstart' in window ? 'touch' : 'keyboard';
-    if (typeof ym !== 'undefined') {
-      ym(114661711, 'reachGoal', 'game_start', {
-        attempt_number: attempts,
-        input_type: inputType,
-      });
-    }
+    track('game_start', { attempt_number: attempts, input_type: inputType });
   }
 
   // =========================================================================
@@ -2095,13 +2088,11 @@ export class GameScene extends Phaser.Scene {
       }
 
       // Метрика #07 — какой бонус подобрали
-      if (typeof ym !== 'undefined') {
-        ym(114661711, 'reachGoal', 'item_collected', {
-          item_type: lane.itemType ?? 'coin',
-          phase: this.currentPhase,
-          distance: this.maxDistance,
-        });
-      }
+      track('item_collected', {
+        item_type: lane.itemType ?? 'coin',
+        phase: this.currentPhase,
+        distance: this.maxDistance,
+      });
 
       const item = lane.itemContainer;
       lane.itemContainer = undefined;
@@ -2634,17 +2625,15 @@ export class GameScene extends Phaser.Scene {
     } else if (reason.includes('ПИЦЦА ОСТЫЛА') || reason.includes('0°C')) {
       deathCause = 'pizza_freeze';
     }
-    if (typeof ym !== 'undefined') {
-      ym(114661711, 'reachGoal', 'game_over', {
-        death_cause: deathCause,
-        distance: this.maxDistance,
-        phase: this.currentPhase,
-        deliveries: this.completedDeliveries,
-        pizza_temp_at_death: Math.round(this.temperature * 10) / 10,
-        session_duration: Math.round(this.gameTime),
-        tips_earned: this.tipsEarned,
-      });
-    }
+    track('game_over', {
+      death_cause: deathCause,
+      distance: this.maxDistance,
+      phase: this.currentPhase,
+      deliveries: this.completedDeliveries,
+      pizza_temp_at_death: Math.round(this.temperature * 10) / 10,
+      session_duration: Math.round(this.gameTime),
+      tips_earned: this.tipsEarned,
+    });
 
     const isNewBest = this.maxDistance > this.highScore;
     if (isNewBest) {
