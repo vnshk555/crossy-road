@@ -112,7 +112,7 @@ body,
 }
 
 #game {
-  width: 100%;
+  width: min(100%, calc((100dvh - 60px) * 1.5));
   aspect-ratio: 960 / 640;
   max-height: calc(100dvh - 60px);
   border-radius: 14px;
@@ -126,8 +126,6 @@ body,
 
 canvas {
   display: block;
-  width: 100% !important;
-  height: 100% !important;
   outline: none;
   touch-action: none;
 }
@@ -161,6 +159,7 @@ canvas {
 
   #game {
     border-radius: 10px;
+    width: min(100%, calc((100dvh - 46px) * 1.5));
     max-height: calc(100dvh - 46px);
   }
 }

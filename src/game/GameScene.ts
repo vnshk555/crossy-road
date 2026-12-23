@@ -19,6 +19,7 @@ import {
   PHASE_3_DELIVERY_THRESHOLD,
   PHASE_4_DELIVERY_THRESHOLD,
   TIP_PER_DELIVERY,
+  SWIPE_THRESHOLD,
   MAX_DELTA_SECONDS,
 } from './config';
 
@@ -161,6 +162,8 @@ export class GameScene extends Phaser.Scene {
   private escKey!: Phaser.Input.Keyboard.Key;
   private touchStartX = 0;
   private touchStartY = 0;
+  private pointerTracking = false;
+  private activePointerId: number | null = null;
 
   constructor() {
     super('GameScene');
@@ -202,6 +205,8 @@ export class GameScene extends Phaser.Scene {
     this.playerCol = Math.floor(GRID_COLS / 2);
     this.playerRow = 1;
     this.playerFacing = 'up';
+    this.pointerTracking = false;
+    this.activePointerId = null;
     this.rainOverlay = undefined;
     this.ecoOverlay = undefined;
 
@@ -1412,24 +1417,38 @@ export class GameScene extends Phaser.Scene {
     ];
 
     btns.forEach(({ dir, x, y, label }) => {
-      const g = this.add.graphics();
-      g.fillStyle(0x0f172a, 0.7);
-      g.fillRoundedRect(x - 20, y - 20, 40, 40, 8);
-      g.lineStyle(2, 0x06b6d4, 0.8);
-      g.strokeRoundedRect(x - 20, y - 20, 40, 40, 8);
-      dpad.add(g);
+      const btn = this.add.container(x, y);
 
-      const t = this.add.text(x, y, label, {
+      const g = this.add.graphics();
+      g.fillStyle(0x0f172a, 0.78);
+      g.fillRoundedRect(-20, -20, 40, 40, 8);
+      g.lineStyle(2, 0x06b6d4, 0.85);
+      g.strokeRoundedRect(-20, -20, 40, 40, 8);
+      btn.add(g);
+
+      const t = this.add.text(0, 0, label, {
         fontSize: '18px',
         color: '#38bdf8',
       }).setOrigin(0.5);
-      dpad.add(t);
+      btn.add(t);
 
-      const zone = this.add.zone(x, y, 42, 42).setInteractive({ useHandCursor: true });
+      const zone = this.add.zone(0, 0, 44, 44).setInteractive({ useHandCursor: true });
+      const resetVisual = () => {
+        btn.setScale(1);
+        btn.setAlpha(1);
+      };
       zone.on('pointerdown', () => {
+        this.pointerTracking = false;
+        this.activePointerId = null;
+        btn.setScale(0.9);
+        btn.setAlpha(0.85);
         if (!this.isDead && !this.isPaused) this.tryMove(dir);
       });
-      dpad.add(zone);
+      zone.on('pointerup', resetVisual);
+      zone.on('pointerout', resetVisual);
+      btn.add(zone);
+
+      dpad.add(btn);
     });
 
     this.hudContainer.add(dpad);
@@ -1542,6 +1561,8 @@ export class GameScene extends Phaser.Scene {
     if (this.isDead) return;
 
     this.isPaused = !this.isPaused;
+    this.pointerTracking = false;
+    this.activePointerId = null;
     this.soundFx.playPause(this.isPaused);
 
     if (this.isPaused) {
@@ -1879,29 +1900,38 @@ export class GameScene extends Phaser.Scene {
   // ТАЧ / СВАЙПЫ (ТАП — ПРЫЖОК, СВАЙПЫ — ПОВОРОТ И ШАГ)
   // =========================================================================
   private setupPointerControls(): void {
-    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+    const cancelTracking = () => {
+      this.pointerTracking = false;
+      this.activePointerId = null;
+    };
+
+    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer, currentlyOver: Phaser.GameObjects.GameObject[]) => {
       if (this.isDead) {
-        if (this.gameOverContainer && this.gameOverContainer.visible) {
+        cancelTracking();
+        if (this.gameOverContainer && this.gameOverContainer.visible && currentlyOver.length === 0) {
           this.restartGame();
         }
         return;
       }
       if (this.isPaused) {
-        if (this.pauseContainer && this.pauseContainer.visible) {
-          const btnX = GAME_WIDTH / 2;
-          const btnY = GAME_HEIGHT / 2 + 70;
-          if (Math.abs(pointer.x - btnX) <= 140 && Math.abs(pointer.y - btnY) <= 35) {
-            this.togglePause();
-            return;
-          }
-        }
+        cancelTracking();
         return;
       }
+      // Нажатия по кнопкам UI (D-Pad, пауза, звук) не запускают свайп/тап-прыжок
+      if (currentlyOver.length > 0) {
+        cancelTracking();
+        return;
+      }
+      this.pointerTracking = true;
+      this.activePointerId = pointer.id;
       this.touchStartX = pointer.x;
       this.touchStartY = pointer.y;
     });
 
     this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+      if (!this.pointerTracking || pointer.id !== this.activePointerId) return;
+      cancelTracking();
+
       if (this.isDead || this.isPaused) return;
 
       const dx = pointer.x - this.touchStartX;
@@ -1909,7 +1939,7 @@ export class GameScene extends Phaser.Scene {
       const dist = Math.hypot(dx, dy);
 
       // СВАЙПЫ: меняют направление взгляда и совершают шаг
-      if (dist > 25) {
+      if (dist >= SWIPE_THRESHOLD) {
         if (Math.abs(dx) > Math.abs(dy)) {
           if (dx > 0) this.tryMove('right');
           else this.tryMove('left');
@@ -1922,6 +1952,9 @@ export class GameScene extends Phaser.Scene {
         this.tryMove(this.playerFacing);
       }
     });
+
+    this.input.on('pointerupoutside', cancelTracking);
+    this.input.on('gameout', cancelTracking);
   }
 
   // =========================================================================
