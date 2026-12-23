@@ -466,7 +466,7 @@ export class GameScene extends Phaser.Scene {
       }
 
       // Текст над зоной
-      const clientText = this.add.text(GAME_WIDTH / 2, 0, '🎯 КЛИЕНТ: ТОЧКА ДОСТАВКИ 🍕', {
+      const clientText = this.add.text(GAME_WIDTH / 2, 0, 'КЛИЕНТ: ТОЧКА ДОСТАВКИ', {
         fontFamily: 'system-ui, -apple-system, sans-serif',
         fontSize: '18px',
         color: '#ffffff',
@@ -1242,7 +1242,7 @@ export class GameScene extends Phaser.Scene {
     this.hudContainer.add(this.phasePanelBg);
 
     this.hudContainer.add(
-      this.add.text(235, 24, '⏱️ ВРЕМЯ', {
+      this.add.text(235, 24, 'ВРЕМЯ', {
         fontFamily: 'system-ui, sans-serif',
         fontSize: '11px',
         color: '#94a3b8',
@@ -1277,7 +1277,7 @@ export class GameScene extends Phaser.Scene {
     tempBg.strokeRoundedRect(tempPanelX, 16, tempPanelW, 68, 12);
     this.hudContainer.add(tempBg);
 
-    const tempTitle = this.add.text(GAME_WIDTH / 2, 26, '🍕 ПИЦЦА ОСТЫВАЕТ! БЕГИ ВПЕРЁД', {
+    const tempTitle = this.add.text(GAME_WIDTH / 2, 26, 'ПИЦЦА ОСТЫВАЕТ! БЕГИ ВПЕРЁД', {
       fontFamily: 'system-ui, sans-serif',
       fontSize: '12px',
       color: '#fbbf24',
@@ -1315,7 +1315,7 @@ export class GameScene extends Phaser.Scene {
     statsBg.strokeRoundedRect(GAME_WIDTH - 315, 16, 180, 68, 12);
     this.hudContainer.add(statsBg);
 
-    this.deliveryCountText = this.add.text(GAME_WIDTH - 303, 21, '🎯 Заказов: 0', {
+    this.deliveryCountText = this.add.text(GAME_WIDTH - 303, 21, 'Заказов: 0', {
       fontFamily: 'system-ui, sans-serif',
       fontSize: '11px',
       color: '#10b981',
@@ -1323,7 +1323,7 @@ export class GameScene extends Phaser.Scene {
     });
     this.hudContainer.add(this.deliveryCountText);
 
-    this.nextCustomerText = this.add.text(GAME_WIDTH - 303, 36, `📍 До двери: ${CHECKPOINT_INTERVAL} м`, {
+    this.nextCustomerText = this.add.text(GAME_WIDTH - 303, 36, `До двери: ${CHECKPOINT_INTERVAL} м`, {
       fontFamily: 'system-ui, sans-serif',
       fontSize: '12px',
       color: '#38bdf8',
@@ -1331,7 +1331,7 @@ export class GameScene extends Phaser.Scene {
     });
     this.hudContainer.add(this.nextCustomerText);
 
-    this.tipsText = this.add.text(GAME_WIDTH - 303, 52, `💵 $${this.tipsEarned}`, {
+    this.tipsText = this.add.text(GAME_WIDTH - 303, 52, `$${this.tipsEarned}`, {
       fontFamily: 'system-ui, sans-serif',
       fontSize: '20px',
       color: '#facc15',
@@ -1351,8 +1351,11 @@ export class GameScene extends Phaser.Scene {
       this.togglePause();
     });
 
-    this.pauseBtnText = this.add.text(GAME_WIDTH - 100, 50, '⏸', {
-      fontSize: '22px',
+    this.pauseBtnText = this.add.text(GAME_WIDTH - 100, 50, 'II', {
+      fontFamily: 'system-ui, sans-serif',
+      fontSize: '20px',
+      color: '#e2e8f0',
+      fontStyle: 'bold',
     }).setOrigin(0.5).setScrollFactor(0).setDepth(1101);
 
     // Кнопка звука (верхний уровень вне контейнера)
@@ -1365,11 +1368,16 @@ export class GameScene extends Phaser.Scene {
       this.pointerTracking = false;
       this.activePointerId = null;
       const m = this.soundFx.toggleMute();
-      this.muteBtnText.setText(m ? '🔇' : '🔊');
+      this.muteBtnText.setText(m ? 'ВЫКЛ' : 'ЗВУК');
+      this.muteBtnText.setColor(m ? '#ef4444' : '#38bdf8');
     });
 
-    this.muteBtnText = this.add.text(GAME_WIDTH - 40, 50, this.soundFx.getMuted() ? '🔇' : '🔊', {
-      fontSize: '22px',
+    const isMutedInit = this.soundFx.getMuted();
+    this.muteBtnText = this.add.text(GAME_WIDTH - 40, 50, isMutedInit ? 'ВЫКЛ' : 'ЗВУК', {
+      fontFamily: 'system-ui, sans-serif',
+      fontSize: '11px',
+      color: isMutedInit ? '#ef4444' : '#38bdf8',
+      fontStyle: 'bold',
     }).setOrigin(0.5).setScrollFactor(0).setDepth(1101);
 
     // Модальное окно паузы
@@ -1482,7 +1490,7 @@ export class GameScene extends Phaser.Scene {
     card.strokeRoundedRect(modalX - modalW / 2, modalY - modalH / 2, modalW, modalH, 16);
     this.pauseContainer.add(card);
 
-    const title = this.add.text(modalX, modalY - 110, '⏸️ ПАУЗА', {
+    const title = this.add.text(modalX, modalY - 110, 'ПАУЗА', {
       fontFamily: 'system-ui, sans-serif',
       fontSize: '32px',
       color: '#38bdf8',
@@ -1543,18 +1551,17 @@ export class GameScene extends Phaser.Scene {
 
     if (this.isPaused) {
       this.tweens.pauseAll();
-      this.pauseBtnText.setText('▶');
-      const tempIcon = this.temperature < 35 ? '❄️' : '🔥';
+      this.pauseBtnText.setText('►');
       const phaseBadge = this.getPhaseBadge(); this.pauseStatsText.setText(
-        `⏱️ Игровое время: ${this.formatGameTime(this.gameTime)} (${phaseBadge})\n` +
+        `Игровое время: ${this.formatGameTime(this.gameTime)} (${phaseBadge})\n` +
         `Дистанция: ${this.maxDistance} м  |  Рекорд: ${this.highScore} м\n` +
-        `${tempIcon} Температура заказа: ${Math.round(this.temperature)}°C\n` +
-        `🎯 Доставлено: ${this.completedDeliveries}  |  💵 Чаевые: $${this.tipsEarned}`
+        `Температура заказа: ${Math.round(this.temperature)}°C\n` +
+        `Доставлено: ${this.completedDeliveries}  |  Чаевые: $${this.tipsEarned}`
       );
       this.pauseContainer.setVisible(true);
     } else {
       this.pauseContainer.setVisible(false);
-      this.pauseBtnText.setText('⏸');
+      this.pauseBtnText.setText('II');
       this.tweens.resumeAll();
     }
   }
@@ -1585,7 +1592,7 @@ export class GameScene extends Phaser.Scene {
     this.phasePanelBg.lineStyle(2, 0xf59e0b, 1);
     this.phasePanelBg.strokeRoundedRect(170, 16, 130, 68, 12);
 
-    this.phaseText.setText('⚡ ФАЗА 2');
+    this.phaseText.setText('ФАЗА 2');
     this.phaseText.setColor('#f59e0b');
 
     track('phase_changed', {
@@ -1595,8 +1602,8 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.showPhaseNotification(
-      '⚠️ НАЧАЛАСЬ ФАЗА 2! ⚠️',
-      '⚡ ЧАС ПИК: Спокойный трафик, пицца дольше держит тепло!',
+      'НАЧАЛАСЬ ФАЗА 2',
+      'ЧАС ПИК: Спокойный трафик, пицца дольше держит тепло!',
       0xf59e0b
     );
   }
@@ -1615,7 +1622,7 @@ export class GameScene extends Phaser.Scene {
     this.phasePanelBg.lineStyle(2, 0x818cf8, 1);
     this.phasePanelBg.strokeRoundedRect(170, 16, 130, 68, 12);
 
-    this.phaseText.setText('🌧️ ФАЗА 3');
+    this.phaseText.setText('ФАЗА 3');
     this.phaseText.setColor('#a5b4fc');
 
     track('phase_changed', {
@@ -1634,8 +1641,8 @@ export class GameScene extends Phaser.Scene {
     }
 
     this.showPhaseNotification(
-      '🌧️ ФАЗА 3: НЕОНОВЫЙ ДОЖДЬ 🌧️',
-      '🌧️ НОЧЬ: Лужи ускоряют рывок вперёд! Осторожнее с дронами-уборщиками.',
+      'ФАЗА 3: НЕОНОВЫЙ ДОЖДЬ',
+      'НОЧЬ: Лужи ускоряют рывок вперёд! Осторожнее с дронами-уборщиками.',
       0x818cf8
     );
   }
@@ -1654,7 +1661,7 @@ export class GameScene extends Phaser.Scene {
     this.phasePanelBg.lineStyle(2, 0x4ade80, 1);
     this.phasePanelBg.strokeRoundedRect(170, 16, 130, 68, 12);
 
-    this.phaseText.setText('🌿 ФАЗА 4');
+    this.phaseText.setText('ФАЗА 4');
     this.phaseText.setColor('#4ade80');
 
     track('phase_changed', {
@@ -1677,8 +1684,8 @@ export class GameScene extends Phaser.Scene {
     }
 
     this.showPhaseNotification(
-      '🌿 ФАЗА 4: КИБЕР-ЭКОПАРК 🌸',
-      '☀️ СОЛНЕЧНЫЙ КУПОЛ: пицца остывает медленнее! Новые Bio-пруды с кувшинками!',
+      'ФАЗА 4: КИБЕР-ЭКОПАРК',
+      'СОЛНЕЧНЫЙ КУПОЛ: пицца остывает медленнее! Новые Bio-пруды с кувшинками!',
       0x4ade80
     );
   }
@@ -1751,7 +1758,7 @@ export class GameScene extends Phaser.Scene {
     bg.strokeRoundedRect(-bW / 2, -bH / 2, bW, bH, 14);
     banner.add(bg);
 
-    const title = this.add.text(0, -16, '🍕 ДОСТАВЬ ЗАКАЗ ГОРЯЧИМ! 🍕', {
+    const title = this.add.text(0, -16, 'ДОСТАВЬ ЗАКАЗ ГОРЯЧИМ', {
       fontFamily: 'system-ui, sans-serif',
       fontSize: '20px',
       color: '#facc15',
@@ -1759,7 +1766,7 @@ export class GameScene extends Phaser.Scene {
     }).setOrigin(0.5);
     banner.add(title);
 
-    const desc = this.add.text(0, 16, `🎯 Клиент ждёт через ${CHECKPOINT_INTERVAL} м • Не дай пицце остыть!`, {
+    const desc = this.add.text(0, 16, `Клиент ждёт через ${CHECKPOINT_INTERVAL} м • Не дай пицце остыть`, {
       fontFamily: 'system-ui, sans-serif',
       fontSize: '14px',
       color: '#e2e8f0',
@@ -1996,7 +2003,7 @@ export class GameScene extends Phaser.Scene {
     if (targetLane && targetLane.type === 'holo_barrier' && targetLane.holoBarrier?.active) {
       this.soundFx.playBonk();
       this.bounceBlockedMove(dir);
-      this.showFloatNotice('🚫 ГОЛО-БАРЬЕР АКТИВЕН! ЖДИ...');
+      this.showFloatNotice('ГОЛО-БАРЬЕР АКТИВЕН! ЖДИ...');
       return;
     }
 
@@ -2048,7 +2055,7 @@ export class GameScene extends Phaser.Scene {
     this.playerRow = targetRow;
 
     const distToClient = CHECKPOINT_INTERVAL - (this.playerRow % CHECKPOINT_INTERVAL);
-    this.nextCustomerText.setText(`📍 До двери: ${distToClient} м`);
+    this.nextCustomerText.setText(`До двери: ${distToClient} м`);
     this.nextCustomerText.setColor(distToClient <= 5 ? '#22c55e' : '#38bdf8');
 
     if (dir === 'up') {
@@ -2135,18 +2142,18 @@ export class GameScene extends Phaser.Scene {
       if (lane.itemType === 'hotpack') {
         this.temperature = Math.min(this.temperature + 20, 100);
         this.soundFx.playHeatBoost();
-        this.showFloatNotice('🔥 +20°C ПИЦЦА ГОРЯЧАЯ!');
+        this.showFloatNotice('+20°C ТЕРМО-ПАК');
       } else if (lane.itemType === 'coffee') {
         // Кофе: небольшой прогрев + временная защита (имитируем прогревом +35°C)
         this.temperature = Math.min(this.temperature + 35, 100);
         this.soundFx.playHeatBoost();
-        this.showFloatNotice('☕ +35°C КОФЕ СОГРЕЛ! ПИЦЦА СПАСЕНА!');
+        this.showFloatNotice('+35°C КОФЕ СОГРЕЛ');
       } else {
         this.tipsEarned += 10;
         this.writeStoredValue('cyber_courier_tips', String(this.tipsEarned));
-        this.tipsText.setText(`💵 $${this.tipsEarned}`);
+        this.tipsText.setText(`$${this.tipsEarned}`);
         this.soundFx.playCoin();
-        this.showFloatNotice('💵 +$10 ЧАЕВЫЕ');
+        this.showFloatNotice('+$10 ЧАЕВЫЕ');
       }
 
       // Метрика #07 — какой бонус подобрали
@@ -2185,7 +2192,7 @@ export class GameScene extends Phaser.Scene {
       if (p) {
         this.attachToPlatform(p, GAME_CONFIG.traffic.lotusVisualPadding);
       } else {
-        this.handleEnergyFall('🌸 Упал в Bio-пруд — промочил пиццу!');
+        this.handleEnergyFall('Упал в Bio-пруд — промочил пиццу');
       }
     }
 
@@ -2197,7 +2204,7 @@ export class GameScene extends Phaser.Scene {
       this.playerFacing === 'up' &&
       !this.isHopping
     ) {
-      this.showFloatNotice('💧 СКОЛЬЗКО! +1 РЫВОК!');
+      this.showFloatNotice('СКОЛЬЗКО! +1 РЫВОК');
       this.time.delayedCall(80, () => {
         if (!this.isDead && !this.isPaused && !this.isHopping) this.tryMove('up');
       });
@@ -2211,17 +2218,17 @@ export class GameScene extends Phaser.Scene {
     this.temperature = 100; // Новый горячий заказ!
     this.writeStoredValue('cyber_courier_tips', String(this.tipsEarned));
 
-    this.deliveryCountText.setText(`🎯 Заказов: ${this.completedDeliveries}`);
-    this.nextCustomerText.setText(`📍 До двери: ${CHECKPOINT_INTERVAL} м`);
+    this.deliveryCountText.setText(`Заказов: ${this.completedDeliveries}`);
+    this.nextCustomerText.setText(`До двери: ${CHECKPOINT_INTERVAL} м`);
     this.nextCustomerText.setColor('#38bdf8');
-    this.tipsText.setText(`💵 $${this.tipsEarned}`);
+    this.tipsText.setText(`$${this.tipsEarned}`);
     this.soundFx.playDeliverySuccess();
 
-    this.showFloatNotice('🎉 ЗАКАЗ ДОСТАВЛЕН! +$100 🍕 НОВЫЙ ЗАКАЗ ВЫДАН!');
+    this.showFloatNotice('ЗАКАЗ ДОСТАВЛЕН! +$100 • НОВЫЙ ЗАКАЗ');
     this.cameras.main.flash(350, 16, 185, 129);
 
     if (lane.deliveryText) {
-      lane.deliveryText.setText('✅ ЗАКАЗ ДОСТАВЛЕН! [ВЫПОЛНЕНО]');
+      lane.deliveryText.setText('ЗАКАЗ ДОСТАВЛЕН [ВЫПОЛНЕНО]');
       lane.deliveryText.setColor('#38bdf8');
     }
 
@@ -2301,9 +2308,9 @@ export class GameScene extends Phaser.Scene {
   /** Возвращает текстовый лейбл текущей фазы для HUD/паузы */
   private getPhaseBadge(): string {
     switch (this.currentPhase) {
-      case 2: return '⚡ ФАЗА 2: Час пик';
-      case 3: return '🌧️ ФАЗА 3: Неоновый дождь';
-      case 4: return '🌿 ФАЗА 4: Экопарк';
+      case 2: return 'ФАЗА 2: Час пик';
+      case 3: return 'ФАЗА 3: Неоновый дождь';
+      case 4: return 'ФАЗА 4: Экопарк';
       default: return 'ФАЗА 1: Дневная смена';
     }
   }
@@ -2362,7 +2369,7 @@ export class GameScene extends Phaser.Scene {
       if (lane && (lane.type === 'energy_canal' || lane.type === 'lotus_pond')) {
         // Проверка уплытия за экран
         if (this.playerContainer.x < 15 || this.playerContainer.x > GAME_WIDTH - 15) {
-          this.handleEnergyFall('🌊 Унесло течением за край экрана!');
+          this.handleEnergyFall('Унесло течением за край экрана');
           return;
         }
 
@@ -2571,7 +2578,7 @@ export class GameScene extends Phaser.Scene {
             const pushDist = Math.abs(this.playerContainer.x - bot.x);
             if (pushDist < 28) {
               const pushDir = this.playerContainer.x < bot.x ? 'left' : 'right';
-              this.showFloatNotice('🤖 ДРОН-УБОРЩИК!');
+              this.showFloatNotice('ДРОН-УБОРЩИК');
               this.tryMove(pushDir);
             }
           }
@@ -2609,7 +2616,7 @@ export class GameScene extends Phaser.Scene {
         for (const v of lane.vehicles) {
           const vHalfW = v.width / 2 - 4;
           if (Math.abs(px - v.x) < playerRadius + vHalfW) {
-            this.handleCrash('🚗 Сбит беспилотным кибер-каром!');
+            this.handleCrash('Сбит беспилотным кибер-каром');
             return;
           }
         }
@@ -2621,7 +2628,7 @@ export class GameScene extends Phaser.Scene {
         const tRight = Math.max(t.trainX, t.trainX - t.direction * t.totalLength);
 
         if (px >= tLeft - 8 && px <= tRight + 8) {
-          this.handleCrash('⚡ Сбит сверхскоростным поездом гиперлупа!');
+          this.handleCrash('Сбит сверхскоростным поездом гиперлупа');
           return;
         }
       }
@@ -2661,7 +2668,7 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.spawnNeonSparks(this.playerContainer.x, this.playerContainer.y);
-    this.handleDeath(customReason || '⚡ Упал в бездну энергоканала!');
+    this.handleDeath(customReason || 'Упал в бездну энергоканала');
   }
 
   private handlePizzaFreeze(): void {
@@ -2675,14 +2682,14 @@ export class GameScene extends Phaser.Scene {
       duration: 300,
     });
 
-    this.handleDeath('🥶 ПИЦЦА ОСТЫЛА ДО 0°C!\nКлиент отменил заказ из-за задержки!');
+    this.handleDeath('ПИЦЦА ОСТЫЛА ДО 0°C\nКлиент отменил заказ из-за задержки');
   }
 
   private handleDeath(reason: string): void {
     if (this.isPaused) {
       this.isPaused = false;
       this.pauseContainer.setVisible(false);
-      this.pauseBtnText.setText('⏸');
+      this.pauseBtnText.setText('II');
       this.tweens.resumeAll();
     }
     this.isDead = true;
@@ -2722,8 +2729,8 @@ export class GameScene extends Phaser.Scene {
 
     if (reasonText) reasonText.setText(reason);
     if (statsText) {
-      const best = isNewBest ? `🏆 НОВЫЙ РЕКОРД ДИСТАНЦИИ: ${this.maxDistance} м! 🌟` : `Дистанция: ${this.maxDistance} м  |  Рекорд: ${this.highScore} м`;
-      const phaseBadge = this.getPhaseBadge(); statsText.setText(`${best}\n⏱️ Время смены: ${this.formatGameTime(this.gameTime)} (${phaseBadge})\n🎯 Доставлено заказов: ${this.completedDeliveries}\n💵 Всего чаевых: $${this.tipsEarned}`);
+      const best = isNewBest ? `НОВЫЙ РЕКОРД ДИСТАНЦИИ: ${this.maxDistance} м` : `Дистанция: ${this.maxDistance} м  |  Рекорд: ${this.highScore} м`;
+      const phaseBadge = this.getPhaseBadge(); statsText.setText(`${best}\nВремя смены: ${this.formatGameTime(this.gameTime)} (${phaseBadge})\nДоставлено заказов: ${this.completedDeliveries}\nВсего чаевых: $${this.tipsEarned}`);
     }
 
     this.gameOverContainer.setVisible(true);
