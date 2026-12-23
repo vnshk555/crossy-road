@@ -8,6 +8,9 @@
 - **Репозиторий (GitHub):** https://github.com/vnshk555/crossy-road
 - **Дневник разработки и архитектурный анализ:** [DIARY.md](./DIARY.md)
 - **Список домашних заданий:** [HOMEWORK.md](./HOMEWORK.md)
+- **Заметки плейтестов (ДЗ №3):** [PLAYTEST_NOTES.md](./PLAYTEST_NOTES.md)
+- **Производительность и известные проблемы (ДЗ №4):** [PERFORMANCE_NOTES.md](./PERFORMANCE_NOTES.md)
+- **План аналитики и воронка (ДЗ №5 / Лекция 10):** [ANALYTICS_PLAN.md](./ANALYTICS_PLAN.md)
 
 
 ---
