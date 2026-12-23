@@ -7,19 +7,27 @@ export class SoundEffects {
   private isMuted = false;
 
   constructor() {
-    const storedMute = localStorage.getItem('cyber_courier_muted');
-    this.isMuted = storedMute === 'true';
+    try {
+      const storedMute = localStorage.getItem('cyber_courier_muted');
+      this.isMuted = storedMute === 'true';
+    } catch {
+      this.isMuted = false;
+    }
   }
 
   private initCtx(): AudioContext | null {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx) {
-        this.ctx = new AudioCtx();
+        try {
+          this.ctx = new AudioCtx();
+        } catch {
+          return null;
+        }
       }
     }
     if (this.ctx && this.ctx.state === 'suspended') {
-      void this.ctx.resume();
+      void this.ctx.resume().catch(() => {});
     }
     return this.ctx;
   }
@@ -30,7 +38,11 @@ export class SoundEffects {
 
   public toggleMute(): boolean {
     this.isMuted = !this.isMuted;
-    localStorage.setItem('cyber_courier_muted', String(this.isMuted));
+    try {
+      localStorage.setItem('cyber_courier_muted', String(this.isMuted));
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
     return this.isMuted;
   }
 

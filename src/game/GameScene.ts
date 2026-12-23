@@ -19,6 +19,7 @@ import {
   PHASE_3_DELIVERY_THRESHOLD,
   PHASE_4_DELIVERY_THRESHOLD,
   TIP_PER_DELIVERY,
+  MAX_DELTA_SECONDS,
 } from './config';
 
 type LaneType = 'sidewalk' | 'road' | 'energy_canal' | 'hyperloop' | 'delivery_point' | 'lotus_pond' | 'holo_barrier';
@@ -155,6 +156,7 @@ export class GameScene extends Phaser.Scene {
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private wasd!: Record<'up' | 'down' | 'left' | 'right', Phaser.Input.Keyboard.Key>;
   private spaceKey!: Phaser.Input.Keyboard.Key;
+  private enterKey!: Phaser.Input.Keyboard.Key;
   private pauseKey!: Phaser.Input.Keyboard.Key;
   private escKey!: Phaser.Input.Keyboard.Key;
   private touchStartX = 0;
@@ -164,10 +166,26 @@ export class GameScene extends Phaser.Scene {
     super('GameScene');
   }
 
+  private readStoredInt(key: string): number {
+    try {
+      return parseInt(localStorage.getItem(key) || '0', 10) || 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  private writeStoredValue(key: string, value: string): void {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
+  }
+
   create(): void {
     this.soundFx = new SoundEffects();
-    this.highScore = parseInt(localStorage.getItem('cyber_courier_best_dist') || '0', 10);
-    this.tipsEarned = parseInt(localStorage.getItem('cyber_courier_tips') || '0', 10);
+    this.highScore = this.readStoredInt('cyber_courier_best_dist');
+    this.tipsEarned = this.readStoredInt('cyber_courier_tips');
 
     // Сброс параметров сессии
     this.lanes.clear();
@@ -214,6 +232,7 @@ export class GameScene extends Phaser.Scene {
       right: Phaser.Input.Keyboard.KeyCodes.D,
     }) as Record<'up' | 'down' | 'left' | 'right', Phaser.Input.Keyboard.Key>;
     this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+    this.enterKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER);
     this.pauseKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.P);
     this.escKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
@@ -221,8 +240,8 @@ export class GameScene extends Phaser.Scene {
     this.showStartMissionNotice();
 
     // Метрика #01, #06, #09 — начало попытки
-    const attempts = parseInt(localStorage.getItem('cyber_courier_attempts') || '0', 10) + 1;
-    localStorage.setItem('cyber_courier_attempts', String(attempts));
+    const attempts = this.readStoredInt('cyber_courier_attempts') + 1;
+    this.writeStoredValue('cyber_courier_attempts', String(attempts));
     const inputType = 'ontouchstart' in window ? 'touch' : 'keyboard';
     track('game_start', { attempt_number: attempts, input_type: inputType });
   }
@@ -1939,18 +1958,27 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
+    // Активный голо-барьер (Фаза 4): блокируем вход безопасно, не отталкивая за край карты
+    if (targetLane && targetLane.type === 'holo_barrier' && targetLane.holoBarrier?.active) {
+      this.soundFx.playBonk();
+      this.bounceBlockedMove(dir);
+      this.showFloatNotice('🚫 ГОЛО-БАРЬЕР АКТИВЕН! ЖДИ...');
+      return;
+    }
+
     // Расчет целевой координаты X:
-    // Если игрок на бревне — прыжки происходят относительно текущего положения бревна!
+    // Если игрок на бревне или кувшинке — прыжки происходят относительно текущего положения платформы!
+    const isOnWaterLane = currentLane && (currentLane.type === 'energy_canal' || currentLane.type === 'lotus_pond');
     let destX: number;
-    if (currentLane && currentLane.type === 'energy_canal' && this.currentRidePlatform) {
+    if (isOnWaterLane && this.currentRidePlatform) {
       if (dir === 'left') {
         destX = this.playerContainer.x - TILE_SIZE;
       } else if (dir === 'right') {
         destX = this.playerContainer.x + TILE_SIZE;
       } else {
-        // Прыжок вперед / назад с бревна
-        if (targetLane && targetLane.type === 'energy_canal') {
-          // На следующее бревно: сохраняем текущий X без резких боковых рывков!
+        // Прыжок вперед / назад с платформы
+        if (targetLane && (targetLane.type === 'energy_canal' || targetLane.type === 'lotus_pond')) {
+          // На следующую платформу: сохраняем текущий X без резких боковых рывков!
           destX = this.playerContainer.x;
         } else {
           // На тротуар или дорогу: плавно выравниваемся по ближайшей ячейке сетки
@@ -2081,7 +2109,7 @@ export class GameScene extends Phaser.Scene {
         this.showFloatNotice('☕ +35°C КОФЕ СОГРЕЛ! ПИЦЦА СПАСЕНА!');
       } else {
         this.tipsEarned += 10;
-        localStorage.setItem('cyber_courier_tips', String(this.tipsEarned));
+        this.writeStoredValue('cyber_courier_tips', String(this.tipsEarned));
         this.tipsText.setText(`💵 $${this.tipsEarned}`);
         this.soundFx.playCoin();
         this.showFloatNotice('💵 +$10 ЧАЕВЫЕ');
@@ -2137,22 +2165,7 @@ export class GameScene extends Phaser.Scene {
     ) {
       this.showFloatNotice('💧 СКОЛЬЗКО! +1 РЫВОК!');
       this.time.delayedCall(80, () => {
-        if (!this.isDead && !this.isHopping) this.tryMove('up');
-      });
-    }
-
-    // 6. Фаза 4: Голо-барьер блокирует проход если барьер активен
-    if (lane.type === 'holo_barrier' && lane.holoBarrier?.active) {
-      // Отталкиваем назад
-      this.soundFx.playBonk();
-      this.playerRow -= 1;
-      this.showFloatNotice('🚫 ГОЛО-БАРЬЕР АКТИВЕН! ЖДИ...');
-      const pushY = this.rowToWorldY(this.playerRow);
-      this.tweens.add({
-        targets: this.playerContainer,
-        y: pushY,
-        duration: 120,
-        ease: 'Power2',
+        if (!this.isDead && !this.isPaused && !this.isHopping) this.tryMove('up');
       });
     }
   }
@@ -2162,7 +2175,7 @@ export class GameScene extends Phaser.Scene {
     this.completedDeliveries += 1;
     this.tipsEarned += TIP_PER_DELIVERY;
     this.temperature = 100; // Новый горячий заказ!
-    localStorage.setItem('cyber_courier_tips', String(this.tipsEarned));
+    this.writeStoredValue('cyber_courier_tips', String(this.tipsEarned));
 
     this.deliveryCountText.setText(`🎯 Заказов: ${this.completedDeliveries}`);
     this.nextCustomerText.setText(`📍 До двери: ${CHECKPOINT_INTERVAL} м`);
@@ -2251,10 +2264,14 @@ export class GameScene extends Phaser.Scene {
   // UPDATE LOOP
   // =========================================================================
   update(_time: number, delta: number): void {
-    const dt = delta / 1000;
+    const dt = Math.min(delta / 1000, MAX_DELTA_SECONDS);
 
     if (this.isDead) {
-      if (Phaser.Input.Keyboard.JustDown(this.spaceKey) || Phaser.Input.Keyboard.JustDown(this.wasd.up)) {
+      if (
+        Phaser.Input.Keyboard.JustDown(this.spaceKey) ||
+        Phaser.Input.Keyboard.JustDown(this.enterKey) ||
+        Phaser.Input.Keyboard.JustDown(this.wasd.up)
+      ) {
         this.restartGame();
       }
       return;
@@ -2394,7 +2411,7 @@ export class GameScene extends Phaser.Scene {
 
       // Платформы
       if (lane.type === 'energy_canal') {
-        const platWrapBound = 160;
+        const platWrapBound = GAME_CONFIG.traffic.platformWrapBound;
         const platSpan = GAME_WIDTH + platWrapBound * 2;
 
         for (const p of lane.platforms) {
@@ -2413,7 +2430,7 @@ export class GameScene extends Phaser.Scene {
             for (let j = i + 1; j < lane.platforms.length; j++) {
               const pA = lane.platforms[i];
               const pB = lane.platforms[j];
-              const safeDist = (pA.width + pB.width) / 2 + 40;
+              const safeDist = (pA.width + pB.width) / 2 + GAME_CONFIG.traffic.platformSafeDistanceBuffer;
               const dist = Math.abs(pA.x - pB.x);
               if (dist < safeDist) {
                 const shift = (safeDist - dist) / 2;
@@ -2422,7 +2439,7 @@ export class GameScene extends Phaser.Scene {
                   pB.x += shift;
                 } else {
                   pA.x += shift;
-                  pB.x += shift;
+                  pB.x -= shift;
                 }
               }
             }
@@ -2638,7 +2655,7 @@ export class GameScene extends Phaser.Scene {
     const isNewBest = this.maxDistance > this.highScore;
     if (isNewBest) {
       this.highScore = this.maxDistance;
-      localStorage.setItem('cyber_courier_best_dist', String(this.highScore));
+      this.writeStoredValue('cyber_courier_best_dist', String(this.highScore));
     }
 
     this.time.delayedCall(600, () => {

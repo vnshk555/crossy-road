@@ -29,6 +29,10 @@ export const GAME_CONFIG = {
     vehicleSafeDistanceBuffer: 50,
     platformSafeDistanceBuffer: 40,
   },
+  controls: {
+    swipeThreshold: 36,
+    maxDeltaSeconds: 0.05,
+  },
   phases: {
     phase2DeliveryThreshold: 1, // Фаза 2: Час пик — после 1-й доставки
     phase3DeliveryThreshold: 3, // Фаза 3: Неоновый дождь — после 3-й доставки
@@ -87,6 +91,10 @@ export const {
     phase2DeliveryThreshold: PHASE_2_DELIVERY_THRESHOLD,
     phase3DeliveryThreshold: PHASE_3_DELIVERY_THRESHOLD,
     phase4DeliveryThreshold: PHASE_4_DELIVERY_THRESHOLD,
+  },
+  controls: {
+    swipeThreshold: SWIPE_THRESHOLD,
+    maxDeltaSeconds: MAX_DELTA_SECONDS,
   },
 } = GAME_CONFIG;
 
