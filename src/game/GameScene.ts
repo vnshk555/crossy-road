@@ -1612,6 +1612,12 @@ export class GameScene extends Phaser.Scene {
     this.phaseText.setText('⚡ ФАЗА 2');
     this.phaseText.setColor('#f59e0b');
 
+    track('phase_changed', {
+      phase: 2,
+      deliveries: this.completedDeliveries,
+      distance: this.maxDistance,
+    });
+
     this.showPhaseNotification(
       '⚠️ НАЧАЛАСЬ ФАЗА 2! ⚠️',
       '⚡ ЧАС ПИК: Спокойный трафик, пицца дольше держит тепло!',
@@ -1635,6 +1641,12 @@ export class GameScene extends Phaser.Scene {
 
     this.phaseText.setText('🌧️ ФАЗА 3');
     this.phaseText.setColor('#a5b4fc');
+
+    track('phase_changed', {
+      phase: 3,
+      deliveries: this.completedDeliveries,
+      distance: this.maxDistance,
+    });
 
     // Оверлей ночного дождя — тёмно-синяя вуаль
     if (!this.rainOverlay) {
@@ -1668,6 +1680,12 @@ export class GameScene extends Phaser.Scene {
 
     this.phaseText.setText('🌿 ФАЗА 4');
     this.phaseText.setColor('#4ade80');
+
+    track('phase_changed', {
+      phase: 4,
+      deliveries: this.completedDeliveries,
+      distance: this.maxDistance,
+    });
 
     // Убираем дождевую вуаль, добавляем зелёный эко-оверлей
     if (this.rainOverlay) {
@@ -2225,6 +2243,12 @@ export class GameScene extends Phaser.Scene {
     }
 
     // CR-003: Запуск фаз по порогу доставленных заказов
+    track('delivery_completed', {
+      deliveries: this.completedDeliveries,
+      phase: this.currentPhase,
+      distance: this.maxDistance,
+    });
+
     if (this.currentPhase === 1 && this.completedDeliveries >= PHASE_2_DELIVERY_THRESHOLD) {
       this.time.delayedCall(350, () => {
         if (!this.isDead && this.currentPhase === 1) this.triggerPhase2();
