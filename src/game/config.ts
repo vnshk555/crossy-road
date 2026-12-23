@@ -28,6 +28,10 @@ export const GAME_CONFIG = {
     platformWrapBound: 160,
     vehicleSafeDistanceBuffer: 50,
     platformSafeDistanceBuffer: 40,
+    platformCatchMargin: 22,
+    lotusCatchMargin: 28,
+    platformVisualPadding: 20, // Половина ширины курьера (16px) + запас 4px
+    lotusVisualPadding: 22,
   },
   controls: {
     swipeThreshold: 36,

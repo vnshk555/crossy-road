@@ -112,6 +112,8 @@ export class GameScene extends Phaser.Scene {
   private isHopping = false;
   private isDead = false;
   private currentRidePlatform: HoverPlatform | null = null;
+  private currentRideOffsetX = 0;
+  private targetRideOffsetX = 0;
   private playerFacing: 'up' | 'down' | 'left' | 'right' = 'up';
 
   // Состояние смены и заказов
@@ -202,6 +204,8 @@ export class GameScene extends Phaser.Scene {
     this.gameTime = 0;
     this.currentPhase = 1;
     this.currentRidePlatform = null;
+    this.currentRideOffsetX = 0;
+    this.targetRideOffsetX = 0;
     this.playerCol = Math.floor(GRID_COLS / 2);
     this.playerRow = 1;
     this.playerFacing = 'up';
@@ -1335,37 +1339,38 @@ export class GameScene extends Phaser.Scene {
     });
     this.hudContainer.add(this.tipsText);
 
-    // Кнопка паузы
+    // Кнопка паузы (верхний уровень вне контейнера для точного hit-test в Phaser 4 при скролле камеры)
     const pauseBg = this.add.rectangle(GAME_WIDTH - 100, 50, 50, 68, 0x0f172a, 0.85)
       .setStrokeStyle(2, 0x1e293b, 1)
+      .setScrollFactor(0)
+      .setDepth(1100)
       .setInteractive({ useHandCursor: true });
-    pauseBg.on('pointerdown', () => this.togglePause());
-    this.hudContainer.add(pauseBg);
+    pauseBg.on('pointerdown', () => {
+      this.pointerTracking = false;
+      this.activePointerId = null;
+      this.togglePause();
+    });
 
     this.pauseBtnText = this.add.text(GAME_WIDTH - 100, 50, '⏸', {
       fontSize: '22px',
-    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-    this.pauseBtnText.on('pointerdown', () => this.togglePause());
-    this.hudContainer.add(this.pauseBtnText);
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(1101);
 
-    // Кнопка звука
+    // Кнопка звука (верхний уровень вне контейнера)
     const muteBg = this.add.rectangle(GAME_WIDTH - 40, 50, 50, 68, 0x0f172a, 0.85)
       .setStrokeStyle(2, 0x1e293b, 1)
+      .setScrollFactor(0)
+      .setDepth(1100)
       .setInteractive({ useHandCursor: true });
     muteBg.on('pointerdown', () => {
+      this.pointerTracking = false;
+      this.activePointerId = null;
       const m = this.soundFx.toggleMute();
       this.muteBtnText.setText(m ? '🔇' : '🔊');
     });
-    this.hudContainer.add(muteBg);
 
     this.muteBtnText = this.add.text(GAME_WIDTH - 40, 50, this.soundFx.getMuted() ? '🔇' : '🔊', {
       fontSize: '22px',
-    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-    this.muteBtnText.on('pointerdown', () => {
-      const m = this.soundFx.toggleMute();
-      this.muteBtnText.setText(m ? '🔇' : '🔊');
-    });
-    this.hudContainer.add(this.muteBtnText);
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(1101);
 
     // Модальное окно паузы
     this.createPauseModal();
@@ -1402,56 +1407,50 @@ export class GameScene extends Phaser.Scene {
     this.tempNumberText.setColor(this.temperature < 35 ? '#ef4444' : '#ffffff');
   }
 
-  // Виртуальный D-Pad
+  // Виртуальный D-Pad (верхний уровень вне контейнеров для корректного hit-test в Phaser 4 при любом scrollY)
   private createDPad(): void {
-    const dpad = this.add.container(GAME_WIDTH - 110, GAME_HEIGHT - 110);
-    dpad.setScrollFactor(0);
-    dpad.setDepth(1100);
-
+    const baseX = GAME_WIDTH - 110;
+    const baseY = GAME_HEIGHT - 110;
     const size = 44;
     const btns: { dir: 'up' | 'down' | 'left' | 'right'; x: number; y: number; label: string }[] = [
-      { dir: 'up', x: 0, y: -size, label: '▲' },
-      { dir: 'down', x: 0, y: size, label: '▼' },
-      { dir: 'left', x: -size, y: 0, label: '◀' },
-      { dir: 'right', x: size, y: 0, label: '▶' },
+      { dir: 'up', x: baseX, y: baseY - size, label: '▲' },
+      { dir: 'down', x: baseX, y: baseY + size, label: '▼' },
+      { dir: 'left', x: baseX - size, y: baseY, label: '◀' },
+      { dir: 'right', x: baseX + size, y: baseY, label: '▶' },
     ];
 
     btns.forEach(({ dir, x, y, label }) => {
-      const btn = this.add.container(x, y);
+      const bg = this.add.rectangle(x, y, 42, 42, 0x0f172a, 0.82)
+        .setStrokeStyle(2, 0x06b6d4, 0.9)
+        .setScrollFactor(0)
+        .setDepth(1100)
+        .setInteractive({ useHandCursor: true });
 
-      const g = this.add.graphics();
-      g.fillStyle(0x0f172a, 0.78);
-      g.fillRoundedRect(-20, -20, 40, 40, 8);
-      g.lineStyle(2, 0x06b6d4, 0.85);
-      g.strokeRoundedRect(-20, -20, 40, 40, 8);
-      btn.add(g);
-
-      const t = this.add.text(0, 0, label, {
+      const t = this.add.text(x, y, label, {
         fontSize: '18px',
         color: '#38bdf8',
-      }).setOrigin(0.5);
-      btn.add(t);
+      }).setOrigin(0.5).setScrollFactor(0).setDepth(1101);
 
-      const zone = this.add.zone(0, 0, 44, 44).setInteractive({ useHandCursor: true });
       const resetVisual = () => {
-        btn.setScale(1);
-        btn.setAlpha(1);
+        bg.setScale(1);
+        t.setScale(1);
+        bg.setFillStyle(0x0f172a, 0.82);
       };
-      zone.on('pointerdown', () => {
+
+      bg.on('pointerdown', () => {
         this.pointerTracking = false;
         this.activePointerId = null;
-        btn.setScale(0.9);
-        btn.setAlpha(0.85);
+        bg.setScale(0.9);
+        t.setScale(0.9);
+        bg.setFillStyle(0x0284c7, 0.95);
         if (!this.isDead && !this.isPaused) this.tryMove(dir);
       });
-      zone.on('pointerup', resetVisual);
-      zone.on('pointerout', resetVisual);
-      btn.add(zone);
-
-      dpad.add(btn);
+      bg.on('pointerup', resetVisual);
+      bg.on('pointerout', resetVisual);
+      bg.on('pointerover', () => {
+        if (!this.isDead && !this.isPaused) bg.setFillStyle(0x1e293b, 0.92);
+      });
     });
-
-    this.hudContainer.add(dpad);
   }
 
   // Модальное окно паузы
@@ -1508,43 +1507,20 @@ export class GameScene extends Phaser.Scene {
     }).setOrigin(0.5);
     this.pauseContainer.add(this.pauseStatsText);
 
-    // Кнопка продолжить
+    // Кнопка продолжить (обрабатывается по экранным координатам в setupPointerControls для обхода бага Container+scrollFactor в Phaser 4)
     const btnW = 240;
     const btnH = 50;
     const btnY = modalY + 70;
 
     const btnBg = this.add.rectangle(modalX, btnY, btnW, btnH, 0x0284c7)
-      .setStrokeStyle(2, 0x38bdf8, 1)
-      .setInteractive({ useHandCursor: true });
+      .setStrokeStyle(2, 0x38bdf8, 1);
 
     const btnText = this.add.text(modalX, btnY, 'ПРОДОЛЖИТЬ ▶', {
       fontFamily: 'system-ui, sans-serif',
       fontSize: '18px',
       color: '#ffffff',
       fontStyle: 'bold',
-    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-
-    const onHover = () => {
-      btnBg.setFillStyle(0x0369a1);
-      btnBg.setScale(1.03);
-      btnText.setScale(1.03);
-    };
-
-    const onOut = () => {
-      btnBg.setFillStyle(0x0284c7);
-      btnBg.setScale(1.0);
-      btnText.setScale(1.0);
-    };
-
-    const onClick = () => this.togglePause();
-
-    btnBg.on('pointerover', onHover);
-    btnBg.on('pointerout', onOut);
-    btnBg.on('pointerdown', onClick);
-
-    btnText.on('pointerover', onHover);
-    btnText.on('pointerout', onOut);
-    btnText.on('pointerdown', onClick);
+    }).setOrigin(0.5);
 
     this.pauseContainer.add(btnBg);
     this.pauseContainer.add(btnText);
@@ -1906,7 +1882,7 @@ export class GameScene extends Phaser.Scene {
     this.gameOverContainer.add(btnBg);
     this.gameOverContainer.add(btnText);
 
-    const hint = this.add.text(modalX, modalY + 135, 'или нажми ПРОБЕЛ / W', {
+    const hint = this.add.text(modalX, modalY + 135, 'или нажми ПРОБЕЛ / ENTER / W', {
       fontFamily: 'system-ui, sans-serif',
       fontSize: '14px',
       color: '#64748b',
@@ -1933,6 +1909,13 @@ export class GameScene extends Phaser.Scene {
       }
       if (this.isPaused) {
         cancelTracking();
+        if (this.pauseContainer && this.pauseContainer.visible) {
+          const btnX = GAME_WIDTH / 2;
+          const btnY = GAME_HEIGHT / 2 + 70;
+          if (Math.abs(pointer.x - btnX) <= 130 && Math.abs(pointer.y - btnY) <= 32) {
+            this.togglePause();
+          }
+        }
         return;
       }
       // Нажатия по кнопкам UI (D-Pad, пауза, звук) не запускают свайп/тап-прыжок
@@ -2190,7 +2173,7 @@ export class GameScene extends Phaser.Scene {
     if (lane.type === 'energy_canal') {
       const p = this.findPlatformUnderPlayer(lane);
       if (p) {
-        this.currentRidePlatform = p;
+        this.attachToPlatform(p, GAME_CONFIG.traffic.platformVisualPadding);
       } else {
         this.handleEnergyFall();
       }
@@ -2200,7 +2183,7 @@ export class GameScene extends Phaser.Scene {
     if (lane.type === 'lotus_pond') {
       const p = this.findLotusPadUnderPlayer(lane);
       if (p) {
-        this.currentRidePlatform = p;
+        this.attachToPlatform(p, GAME_CONFIG.traffic.lotusVisualPadding);
       } else {
         this.handleEnergyFall('🌸 Упал в Bio-пруд — промочил пиццу!');
       }
@@ -2283,11 +2266,19 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
+  private attachToPlatform(p: HoverPlatform, padding: number): void {
+    this.currentRidePlatform = p;
+    const rawOffset = this.playerContainer.x - p.x;
+    const maxOffset = Math.max(0, p.width / 2 - padding);
+    this.currentRideOffsetX = rawOffset;
+    this.targetRideOffsetX = Phaser.Math.Clamp(rawOffset, -maxOffset, maxOffset);
+  }
+
   private findPlatformUnderPlayer(lane: Lane, checkX?: number): HoverPlatform | null {
     const px = checkX !== undefined ? checkX : this.playerContainer.x;
     for (const p of lane.platforms) {
-      // Честный хитбокс бревна: половина ширины + комфортный допуск 22px
-      const halfW = p.width / 2 + 22;
+      // Честный хитбокс бревна: половина ширины + допуск приземления (при посадке курьер выравнивается внутрь!)
+      const halfW = p.width / 2 + GAME_CONFIG.traffic.platformCatchMargin;
       if (px >= p.x - halfW && px <= p.x + halfW) {
         return p;
       }
@@ -2298,8 +2289,8 @@ export class GameScene extends Phaser.Scene {
   private findLotusPadUnderPlayer(lane: Lane, checkX?: number): HoverPlatform | null {
     const px = checkX !== undefined ? checkX : this.playerContainer.x;
     for (const p of lane.lotusPads) {
-      // Лотосовые листы чуть больше бревен — допуск 28px
-      const halfW = p.width / 2 + 28;
+      // Лотосовые листы чуть больше бревен
+      const halfW = p.width / 2 + GAME_CONFIG.traffic.lotusCatchMargin;
       if (px >= p.x - halfW && px <= p.x + halfW) {
         return p;
       }
@@ -2375,8 +2366,13 @@ export class GameScene extends Phaser.Scene {
           return;
         }
 
-        // Дрейф вместе с платформой
-        this.playerContainer.x += p.speed * p.direction * dt;
+        // Плавно выравниваем курьера внутрь границ платформы и жёстко фиксируем дрейф относительно неё
+        this.currentRideOffsetX = Phaser.Math.Linear(
+          this.currentRideOffsetX,
+          this.targetRideOffsetX,
+          Math.min(dt * 18, 1)
+        );
+        this.playerContainer.x = p.x + this.currentRideOffsetX;
         this.playerCol = Phaser.Math.Clamp(
           Math.round((this.playerContainer.x - TILE_SIZE / 2) / TILE_SIZE),
           0,
