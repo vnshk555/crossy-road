@@ -5,18 +5,18 @@
     "semantic_hash": ""
   },
   "src/game/GameScene.ts": {
-    "mtime": 1794378907.838323,
-    "ast_hash": "ecd62fe1f5ac18fc42c2e43d55beea10",
+    "mtime": 1798005274.049142,
+    "ast_hash": "5595780878637275980b75b26acbe005",
     "semantic_hash": ""
   },
   "src/game/SoundEffects.ts": {
-    "mtime": 1793164452.9603567,
-    "ast_hash": "4150d61b02c7f6d871cbca213196bf98",
+    "mtime": 1798004574.0533822,
+    "ast_hash": "729ac1f201051c71af34d75471a0d27b",
     "semantic_hash": ""
   },
   "src/game/config.ts": {
-    "mtime": 1794378895.8200147,
-    "ast_hash": "5ed26ed29e324f4d0b3e430ee472c9c1",
+    "mtime": 1798005166.4404936,
+    "ast_hash": "ef657cc0323611cd7a7b2320948d3c74",
     "semantic_hash": ""
   },
   "src/main.ts": {
@@ -35,8 +35,8 @@
     "semantic_hash": ""
   },
   ".github/workflows/deploy.yml": {
-    "mtime": 1793164452.940338,
-    "ast_hash": "9729591eeb3ba5d76a9581e7f5bda0fe",
+    "mtime": 1795586811.1096532,
+    "ast_hash": "be656fc6a3e9a09eb2188045361a61e0",
     "semantic_hash": ""
   },
   "AGENTS.md": {
@@ -50,18 +50,18 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1794378933.5391479,
-    "ast_hash": "4c752fcb514f1167a85f6ea21c441ef4",
+    "mtime": 1798004664.4910054,
+    "ast_hash": "284d0ec43bd19a2265a3d8798d91df01",
     "semantic_hash": ""
   },
   "DIARY.md": {
-    "mtime": 1794378933.8207102,
-    "ast_hash": "475b54db9d1450c2bdedf7721a174b03",
+    "mtime": 1798004829.9906034,
+    "ast_hash": "bc22b4496e29cc99b49037e3b254e0d7",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1794378933.6520758,
-    "ast_hash": "4727909f1f4c478c7049cbb11d41691d",
+    "mtime": 1798004830.1642404,
+    "ast_hash": "35d66c6c32cd4b9a476562527f6230a3",
     "semantic_hash": ""
   },
   "TEACHER_SETUP.md": {
@@ -75,8 +75,53 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1793164452.955137,
-    "ast_hash": "710fecffbb510db66af78da57782cd4b",
+    "mtime": 1795586780.9193504,
+    "ast_hash": "83aabf6fb658bca9b0e3051384f4c2fb",
+    "semantic_hash": ""
+  },
+  "src/analytics.ts": {
+    "mtime": 1795585382.1511009,
+    "ast_hash": "a30b4d5765a25a5d902c84f37d6f5488",
+    "semantic_hash": ""
+  },
+  ".agent/handoff/task.md": {
+    "mtime": 1798004573.8567905,
+    "ast_hash": "d138ef6dc1a73d761f4db81b48b8b3f2",
+    "semantic_hash": ""
+  },
+  "ANALYTICS_PLAN.md": {
+    "mtime": 1798004678.3076258,
+    "ast_hash": "6e2a1847a9ee37910b0274efe3e9adf0",
+    "semantic_hash": ""
+  },
+  "HOMEWORK.md": {
+    "mtime": 1798004254.7084405,
+    "ast_hash": "8b4d5afae2c5a406e636624f73b71eb5",
+    "semantic_hash": ""
+  },
+  "PERFORMANCE_NOTES.md": {
+    "mtime": 1798005322.6893022,
+    "ast_hash": "f550f359c11add3b99f835fb7c137d21",
+    "semantic_hash": ""
+  },
+  "PLAYTEST_NOTES.md": {
+    "mtime": 1798005322.3515673,
+    "ast_hash": "c530ae70d1cd52a9e49482ec96a34e10",
+    "semantic_hash": ""
+  },
+  ".agent/handoff/coder_report.md": {
+    "mtime": 1798004799.1696844,
+    "ast_hash": "58be2b81115055b4da83d0c07c2d9067",
+    "semantic_hash": ""
+  },
+  ".agent/handoff/review.md": {
+    "mtime": 1798004799.823756,
+    "ast_hash": "f9fe806fd4939ef0460b020a64b76de7",
+    "semantic_hash": ""
+  },
+  ".agent/handoff/test_report.md": {
+    "mtime": 1798004799.4734087,
+    "ast_hash": "d8d1bdf8e9ac34376375a3ab0754db13",
     "semantic_hash": ""
   }
 }

@@ -1,9 +1,13 @@
 {
   "0": "SoundEffects",
   "1": ".update",
+  "2": "ANALYTICS_PLAN.md",
   "3": "GameScene.ts",
+  "4": "Лекции",
   "5": ".createHUD",
+  "6": "Задача",
   "7": "На практике",
+  "8": "{\n  display: {\n    width: GAME_WIDTH,\n    height: GAME_HEIGHT,\n    tileSize: TILE_SIZE,\n    gridCols: GRID_COLS,\n    cameraOffsetY: CAMERA_OFFSET_Y,\n    hopDuration: HOP_DURATION,\n    maxLanesBehind: MAX_LANES_BEHIND,\n    lanesAhead: LANES_AHEAD,\n  },\n  pizza: {\n    initialTemperature: INITIAL_TEMPERATURE,\n    heatDecayPerSec: HEAT_DECAY_PER_SEC,\n    heatBoostOnForward: HEAT_BOOST_ON_FORWARD,\n    checkpointInterval: CHECKPOINT_INTERVAL,\n    tipPerDelivery: TIP_PER_DELIVERY,\n  },\n  phases: {\n    phase2DeliveryThreshold: PHASE_2_DELIVERY_THRESHOLD,\n    phase3DeliveryThreshold: PHASE_3_DELIVERY_THRESHOLD,\n    phase4DeliveryThreshold: PHASE_4_DELIVERY_THRESHOLD,\n  },\n  controls: {\n    swipeThreshold: SWIPE_THRESHOLD,\n    maxDeltaSeconds: MAX_DELTA_SECONDS,\n  },\n}",
   "9": "📔 Дневник разработки и архитектурная документация",
   "10": "package.json",
   "11": "Если ничего не работает",
@@ -11,5 +15,8 @@
   "13": "Подготовка шаблона преподавателем",
   "14": "CHANGELOG",
   "15": "vite.config.ts",
-  "16": "{\n  display: {\n    width: GAME_WIDTH,\n    height: GAME_HEIGHT,\n    tileSize: TILE_SIZE,\n    gridCols: GRID_COLS,\n    cameraOffsetY: CAMERA_OFFSET_Y,\n    hopDuration: HOP_DURATION,\n    maxLanesBehind: MAX_LANES_BEHIND,\n    lanesAhead: LANES_AHEAD,\n  },\n  pizza: {\n    initialTemperature: INITIAL_TEMPERATURE,\n    heatDecayPerSec: HEAT_DECAY_PER_SEC,\n    heatBoostOnForward: HEAT_BOOST_ON_FORWARD,\n    checkpointInterval: CHECKPOINT_INTERVAL,\n    tipPerDelivery: TIP_PER_DELIVERY,\n  },\n  phases: {\n    phase2DeliveryThreshold: PHASE_2_DELIVERY_THRESHOLD,\n    phase3DeliveryThreshold: PHASE_3_DELIVERY_THRESHOLD,\n    phase4DeliveryThreshold: PHASE_4_DELIVERY_THRESHOLD,\n  },\n}"
+  "16": "ANALYTICS_PLAN.md",
+  "17": "Ревью",
+  "18": "Отчёт Кодера",
+  "19": "Отчёт Тестировщика"
 }
